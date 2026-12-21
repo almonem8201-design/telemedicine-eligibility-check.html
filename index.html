@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비대면진료 대상 간편 확인</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#172b28;background:#f3f7f6;line-height:1.65;--green:#166b56;--border:#d9e4df}
+*{box-sizing:border-box}body{margin:0;padding:24px 12px}main{max-width:780px;margin:auto;background:#fff;border:1px solid var(--border);border-radius:20px;padding:clamp(20px,4vw,34px)}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.3;margin:0 0 8px;letter-spacing:-.045em}.date{color:#166b56;font-size:14px;font-weight:700;margin-bottom:20px}.intro{color:#53645e;margin:0 0 16px}
+fieldset{border:0;border-top:1px solid var(--border);margin:0;padding:20px 0;min-width:0}legend{float:left;width:100%;font-size:17px;font-weight:750;line-height:1.55;margin-bottom:12px}legend+*{clear:both}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.delivery{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;min-height:52px;cursor:pointer;font-size:15px;background:#fff}
+label:has(input:checked){border-color:#166b56;background:#eaf6f0;font-weight:650}input{accent-color:#166b56;width:19px;height:19px;flex:0 0 auto;margin:0}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #edab45;outline-offset:3px}
+.actions{display:flex;gap:10px;margin:2px 0 20px}button{font:inherit;font-weight:700;padding:12px 18px;border-radius:10px;cursor:pointer;border:1px solid var(--border);background:white;color:#233a33}button[type=submit]{background:#166b56;color:white;border-color:#166b56;flex:1}
+.result{background:#f1f6f4;border-radius:14px;padding:22px;border:1px solid #e0ebe6}.result h2{font-size:clamp(20px,3.6vw,26px);line-height:1.42;color:#166b56;margin:5px 0 12px;letter-spacing:-.035em}.result[data-tone="warn"] h2{color:#8a5a13}.result p{margin:4px 0 0}.result h3{font-size:15px;margin:0;color:#4e645d}.result .detail{border-top:1px solid #d5e4dd;padding-top:15px;margin-top:15px}.result-label{color:#61726b;font-size:13px;font-weight:700}
+.notice{font-size:13px;color:#52655d;margin-top:18px}.notice p{margin:7px 0}a{color:#166b56;text-underline-offset:2px}.urgent{color:#8b3e32;font-weight:650}
+@media(max-width:460px){body{padding:10px 8px}.opts,.delivery{grid-template-columns:1fr 1fr}label{padding:10px;font-size:14px}.result{padding:16px}legend{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>비대면진료 대상 간편 확인</h1>
+<div class="date">2026년 12월 24일 시행 기준</div>
+<p class="intro">부모님 또는 환자 본인의 상황을 선택하면 진료 유형과 약 수령 방법을 확인할 수 있습니다.</p>
+<form id="checker">
+<fieldset>
+<legend>1. 최근 6개월 이내 같은 의료기관에서 같은 증상으로 대면진료를 받았나요?</legend>
+<div class="opts">
+<label><input type="radio" name="history" value="yes">예</label>
+<label><input type="radio" name="history" value="no">아니요</label>
+<label><input type="radio" name="history" value="unknown">잘 모르겠어요</label>
+</div></fieldset>
+<fieldset>
+<legend>2. 이용하려는 의원이 환자 거주지와 같은 시·도에 있나요?</legend>
+<div class="opts">
+<label><input type="radio" name="region" value="yes">예</label>
+<label><input type="radio" name="region" value="no">아니요</label>
+<label><input type="radio" name="region" value="unknown">잘 모르겠어요</label>
+</div></fieldset>
+<fieldset>
+<legend>3. 약 배송 대상 자격이 있나요?</legend>
+<div class="opts delivery">
+<label><input type="radio" name="delivery" value="none">해당 없음</label>
+<label><input type="radio" name="delivery" value="care">장기요양수급자</label>
+<label><input type="radio" name="delivery" value="disabled">등록장애인</label>
+<label><input type="radio" name="delivery" value="rare">희귀질환자</label>
+<label><input type="radio" name="delivery" value="remote">섬·벽지 거주자</label>
+<label><input type="radio" name="delivery" value="infection">제1·2급 감염병 확진자</label>
+<label><input type="radio" name="delivery" value="unknown">잘 모르겠어요</label>
+</div></fieldset>
+<div class="actions"><button type="submit">결과 확인하기</button><button type="reset">초기화</button></div>
+</form>
+<section class="result" id="result" data-tone="warn" aria-live="polite" aria-atomic="true" tabindex="-1">
+<div class="result-label">예상 확인 결과</div>
+<h2 id="status">항목을 선택해 주세요</h2>
+<p id="explanation">세 가지 질문에 답하면 결과를 확인할 수 있습니다.</p>
+<div class="detail"><h3>처방 기간 안내</h3><p id="prescription">선택 후 확인 가능</p></div>
+<div class="detail"><h3>약 수령 방법</h3><p id="medicine">선택 후 확인 가능</p></div>
+<div class="detail"><h3>건강보험</h3><p>같은 의료기관에서 비대면진료 월 2회까지 건강보험 적용, 초과 시 진료비 전액 본인 부담.</p></div>
+</section>
+<div class="notice">
+<p>간편 확인용입니다. 의료기관 유형별 예외, 실제 진료 가능 여부, 약 처방·배송 가능 여부는 의료인 및 약국에 최종 확인하세요. 대면진료가 원칙입니다.</p>
+<p class="urgent">응급 증상(갑작스러운 가슴 통증, 심한 호흡곤란, 마비 등)은 비대면진료를 기다리지 말고 119에 연락하세요.</p>
+<p>출처: <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794583" target="_blank" rel="noopener noreferrer">보건복지부 2026.12.20 발표</a> · <a href="https://www.law.go.kr/LSW/lsInfoR.do?efYd=20261224&amp;lsiSeq=280431" target="_blank" rel="noopener noreferrer">개정 의료법</a></p>
+<p>선택 정보는 외부로 전송하거나 저장하지 않습니다.</p>
+</div>
+</main>
+<script>
+'use strict';
+const form=document.querySelector('#checker');
+const el=id=>document.getElementById(id);
+const value=name=>form.querySelector('input[name="'+name+'"]:checked')?.value||'';
+function update(){
+ const history=value('history'),region=value('region'),delivery=value('delivery');
+ let status='항목을 선택해 주세요', explanation='세 가지 질문에 답하면 결과를 확인할 수 있습니다.', prescription='선택 후 확인 가능', medicine='선택 후 확인 가능', tone='warn';
+ if(history==='yes'){
+  status='일반 비대면진료 대상에 해당할 수 있습니다';
+  explanation='같은 의료기관에서 동일 증상으로 6개월 이내 대면진료를 받았다면 지역 제한 없이 비대면진료를 이용할 수 있습니다.'; 
+  prescription='별도의 비대면진료 처방일수 제한 없음. 실제 처방 및 기간은 의료인이 결정합니다.';
+  tone='ok';
+ }else if(history==='no'){
+  prescription='초진은 7일 이내가 원칙입니다. 기존 진료·처방 이력과 치료 지속 필요성이 확인되는 등 요건을 충족하면 연 1회 최대 30일까지 가능합니다.';
+  if(region==='yes'){
+   status='초진 비대면진료 대상에 해당할 수 있습니다';
+   explanation='원칙적으로 환자 거주지와 같은 시·도에 있는 의원에서 비대면진료를 받을 수 있습니다.';
+   tone='ok';
+  }else if(region==='no'){
+   status='지역 제한 및 예외 자격 확인이 필요합니다';
+   explanation='초진은 동일 시·도 의원 이용이 원칙입니다. 희귀질환자, 제1형 당뇨병 환자, 등록장애인, 장기요양수급자 등은 요건에 따라 지역 제한 예외가 인정될 수 있으므로 의료기관에 문의하세요.';
+  }else{
+   status='환자 거주지와 의료기관 소재지 확인이 필요합니다';
+   explanation='초진 지역 요건 또는 예외 해당 여부를 의료기관에 확인하세요.';
+  }
+ }else if(history==='unknown'){
+   status='기존 대면진료 이력 확인이 필요합니다';
+   explanation='최근 6개월 이내 동일 의료기관 및 동일 증상 대면진료 여부를 의료기관에서 확인하세요.';
+   prescription='일반 비대면진료인지 초진인지 확인한 후 처방일수를 판단할 수 있습니다.';
+ }
+ if(delivery==='none') medicine='약국 방문 수령 원칙';
+ else if(delivery==='unknown') medicine='대상 자격을 확인하기 전에는 약국 방문 수령이 원칙입니다.';
+ else if(delivery) medicine='약 배송 대상에 해당할 수 있습니다. 약사와 배송 가능 여부 및 수령 방법을 협의하세요.';
+ el('status').textContent=status;el('explanation').textContent=explanation;el('prescription').textContent=prescription;el('medicine').textContent=medicine;el('result').dataset.tone=tone;
+}
+form.addEventListener('change',update);
+form.addEventListener('submit',e=>{e.preventDefault();update();el('result').focus();el('result').scrollIntoView({behavior:'smooth',block:'nearest'});});
+form.addEventListener('reset',()=>setTimeout(update,0));
+update();
+</script>
+</body>
+</html>
